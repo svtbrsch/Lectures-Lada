@@ -23,25 +23,92 @@ VALUES
 	(8, 'Николай Валков', 61, 'Казань', '2026-09-02', 9680.90, true),
 	(9, 'Василий Кузьмин', 42, 'Пермь', '2026-12-28', 40640.30, true),
 	(10, 'Артём Лучников', 25, 'Пермь', '2026-08-07', 7620.50, false);
+	
+-- Семь запросов к SELECT
 
--- 	Три запроса к SELECT, первый: Отображение клиентов город отправки Самара, Сумма не больше 15000, сортировка по айди на возрастание
+-- Первый: Отображение всех клиентов
+SELECT *
+FROM customers;
+
+-- Второй запрос: Отображение имя, город, сумма
+SELECT full_name, city, total_spent
+FROM customers;
+
+-- Третий запрос: Клиенты выбранного города, Казань
 SELECT *
 FROM customers
-WHERE city = 'Самара'		-- Изменение города
-	AND total_spent <= 15000		-- Изменение порога суммы
-ORDER BY customer_id ASC	-- Изменение порядка по возрастанию
-LIMIT 10;					-- Лимит выводимых строк
+WHERE city = 'Казань';
 
--- Второй запрос: Отображение клиентов возрастом меньше 30 лет, Должен быть активен, сортировка по возрасту на убывание
+-- Четвёртый запрос: Потраченная сумма > 10000
 SELECT *
 FROM customers
-WHERE age < 30
-	AND is_active = true
-ORDER BY age DESC;
+WHERE total_spent > 10000;
 
--- Третий запрос: Отображение клиентов дата которых не позже 2026-06-01, не активны в базе, сортировка по дате на возрастание
+-- Пятый запрос: Только активные
 SELECT *
 FROM customers
-WHERE registration_date < '2026-06-01' 		
-	AND is_active = false 		
-ORDER BY registration_date ASC;	
+WHERE is_active = true;
+
+-- Шестой запрос: Сортировка суммы затрат клиентов по убыванию
+SELECT *
+FROM customers
+ORDER BY total_spent DESC;
+
+-- Седьмой запрос: Топ 3 по сумме покупок
+SELECT *
+FROM customers
+ORDER BY total_spent DESC
+LIMIT 3;
+
+-- Задание повышенной сложности:
+
+-- а) Добавить столбец birth_date и заполнить его через UPDATE
+ALTER TABLE customers
+ADD COLUMN birth_date DATE;
+
+UPDATE customers AS c
+SET birth_date = v.birth_date
+FROM (VALUES
+    (1,  DATE '2003-06-20'),
+    (2,  DATE '1998-11-03'),
+    (3,  DATE '2001-02-15'),
+    (4,  DATE '1995-07-27'),
+    (5,  DATE '2000-05-09'),
+    (6,  DATE '1999-09-18'),
+    (7,  DATE '2002-03-25'),
+    (8,  DATE '1997-06-30'),
+    (9,  DATE '2005-10-14'),
+    (10, DATE '2004-12-01')
+) AS v(customer_id, birth_date)
+WHERE c.customer_id = v.customer_id;
+
+-- б) Сформулировать 3 своих запроса к данным
+
+-- Изменим возраст клиента по дате рождения (на 14.12.2026)
+UPDATE customers AS c
+SET age = v.age
+FROM (VALUES
+    (1, 23),
+    (2, 28),
+    (3, 25),
+    (4, 31),
+    (5, 26),
+    (6, 27),
+    (7, 24),
+    (8, 29),
+    (9, 21),
+    (10, 22)
+) AS v(customer_id, age)
+WHERE c.customer_id = v.customer_id;
+
+-- Отобразить топ 5 самых молодых клиентов их даты рождения и возраст
+SELECT full_name, birth_date, age
+FROM customers
+ORDER BY age ASC
+LIMIT 5;
+
+-- Отобразить тех, у кого дата регистрации в январе
+SELECT full_name, registration_date
+FROM customers
+WHERE EXTRACT(MONTH FROM registration_date) = 1;
+
